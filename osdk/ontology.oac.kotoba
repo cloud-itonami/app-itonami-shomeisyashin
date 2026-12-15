@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-shomeisyashin
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.shomeisyashinphotometry.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-shomeisyashin")
+  (:iri-base "https://itonami.cloud/ns/shomeisyashin-photometry#")
+
+  (class :shomeisyashin-photometry/ShomeishashinSpec
+    (:extends [:kotoba/Resource])
+    (:implements [:shomeisyashin-photometry/DomainGovernedArtifact])
+    (:primary-key :shomeisyashin-photometry/entityId)
+    (:required [:shomeisyashin-photometry/entityId :shomeisyashin-photometry/specCode :shomeisyashin-photometry/widthPx :shomeisyashin-photometry/heightPx :shomeisyashin-photometry/dpiValue :shomeisyashin-photometry/backgroundHex :shomeisyashin-photometry/faceRatioMin])
+    (:invariant "A ShashinCustodyRecord is verified only when sourceTreeHash matches the git tree at extraction and byteCount equals the sum of all stored fi")
+    (:meaning "Custody integrity gate"))
+
+  (class :shomeisyashin-photometry/ShashinCustodyRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:shomeisyashin-photometry/DomainGovernedArtifact])
+    (:primary-key :shomeisyashin-photometry/entityId)
+    (:required [:shomeisyashin-photometry/entityId :shomeisyashin-photometry/sourceTreeHash :shomeisyashin-photometry/byteCount :shomeisyashin-photometry/fileCount :shomeisyashin-photometry/isVerified :shomeisyashin-photometry/verifiedAt :shomeisyashin-photometry/custodyChainDepth])
+    (:invariant "A KotodamaArtifact's artifactHash must match the SHA-256 of its kotodama.jsonld file exactly; any drift invalidates the binding.")
+    (:meaning "Artifact manifest binding"))
+
+  (class :shomeisyashin-photometry/KotodamaArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:shomeisyashin-photometry/DomainGovernedArtifact])
+    (:primary-key :shomeisyashin-photometry/entityId)
+    (:required [:shomeisyashin-photometry/entityId :shomeisyashin-photometry/artifactHash :shomeisyashin-photometry/wasmModuleRef :shomeisyashin-photometry/svelteEntryPath :shomeisyashin-photometry/buildTarget :shomeisyashin-photometry/isDeployable :shomeisyashin-photometry/lastBuiltAt])
+    (:invariant "A BlueprintRegistryEntry's isicCode must be a valid ISIC Rev.5 code verified against the cloud-itonami/app-itonami-org-un-isic structure tab")
+    (:meaning "Classification constraint"))
+
+  (class :shomeisyashin-photometry/BlueprintRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:shomeisyashin-photometry/DomainGovernedArtifact])
+    (:primary-key :shomeisyashin-photometry/entityId)
+    (:required [:shomeisyashin-photometry/entityId :shomeisyashin-photometry/blueprintId :shomeisyashin-photometry/isicCode :shomeisyashin-photometry/domainTag :shomeisyashin-photometry/waveNumber :shomeisyashin-photometry/isRegistered :shomeisyashin-photometry/registeredAt])
+    (:invariant "A MigrationLedger's bytesMatch is true only when sourceByteTotal equals targetByteTotal for the extracted file set (layer 1: 12 files / 7567")
+    (:meaning "Byte-level reconciliation gate"))
+
+  (class :shomeisyashin-photometry/MigrationLedger
+    (:extends [:kotoba/Resource])
+    (:implements [:shomeisyashin-photometry/DomainGovernedArtifact])
+    (:primary-key :shomeisyashin-photometry/entityId)
+    (:required [:shomeisyashin-photometry/entityId :shomeisyashin-photometry/sourceRepo :shomeisyashin-photometry/sourceByteTotal :shomeisyashin-photometry/targetByteTotal :shomeisyashin-photometry/bytesMatch :shomeisyashin-photometry/migratedAt :shomeisyashin-photometry/migrationStatus])
+    (:invariant "A ShomeishashinSpec's faceRatioMin must be greater than zero and less than or equal to 1.0, ensuring the face occupies a valid proportion of")
+    (:meaning "Photo composition guard"))
+
+  (relation :shomeisyashin-photometry/specGovernsCustody
+    (:from :shomeisyashin-photometry/ShomeishashinSpec)
+    (:to :shomeisyashin-photometry/ShashinCustodyRecord)
+    (:foreign-key :shomeisyashin-photometry/entityId))
+
+  (relation :shomeisyashin-photometry/custodyContainsArtifact
+    (:from :shomeisyashin-photometry/ShashinCustodyRecord)
+    (:to :shomeisyashin-photometry/KotodamaArtifact)
+    (:foreign-key :shomeisyashin-photometry/entityId))
+
+  (relation :shomeisyashin-photometry/blueprintRegistersEntry
+    (:from :shomeisyashin-photometry/BlueprintRegistryEntry)
+    (:to :shomeisyashin-photometry/ShomeishashinSpec)
+    (:foreign-key :shomeisyashin-photometry/entityId))
+
+  (relation :shomeisyashin-photometry/migrationTracksCustody
+    (:from :shomeisyashin-photometry/MigrationLedger)
+    (:to :shomeisyashin-photometry/ShashinCustodyRecord)
+    (:foreign-key :shomeisyashin-photometry/entityId))
+
+  (relation :shomeisyashin-photometry/artifactBuildsFromBlueprint
+    (:from :shomeisyashin-photometry/KotodamaArtifact)
+    (:to :shomeisyashin-photometry/BlueprintRegistryEntry)
+    (:foreign-key :shomeisyashin-photometry/entityId))
+
+  (action :shomeisyashin-photometry/verify-shashin-custody
+    (:target :shomeisyashin-photometry/ShashinCustodyRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs cryptographic verification against the source tree hash and byte count to confirm custody integrity."))
+
+  (action :shomeisyashin-photometry/register-blueprint-entry
+    (:target :shomeisyashin-photometry/BlueprintRegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new blueprint.edn definition into the Itonami registry with ISIC Rev.5 classification."))
+
+  (action :shomeisyashin-photometry/promote-kotodama-artifact
+    (:target :shomeisyashin-photometry/KotodamaArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a Kotodama artifact as deployable after passing build and manifest validation."))
+
+  (action :shomeisyashin-photometry/reconcile-migration-ledger
+    (:target :shomeisyashin-photometry/MigrationLedger)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Reconciles source and target byte totals and updates the bytesMatch flag."))
+
+  (action :shomeisyashin-photometry/deprecate-shomeishashin-spec
+    (:target :shomeisyashin-photometry/ShomeishashinSpec)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets isActive to false on a photo specification, preventing new conversions from referencing it."))
+
+)
