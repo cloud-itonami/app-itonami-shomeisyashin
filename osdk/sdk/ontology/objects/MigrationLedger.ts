@@ -17,31 +17,34 @@ import type {
 
 export namespace MigrationLedger {
   export type PropertyKeys =
-    | 'bytesMatch'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'custodyId'
     | 'egressPermitted'
-    | 'entityId'
+    | 'entryCount'
     | 'executionMode'
     | 'governanceStatus'
-    | 'migratedAt'
-    | 'migrationStatus'
-    | 'sourceByteTotal'
-    | 'sourceRepo'
-    | 'targetByteTotal'
+    | 'ledgerId'
+    | 'migrationWave'
+    | 'ontologyVerificationState'
+    | 'reconciled'
+    | 'reconciledAt'
+    | 'repositoryAnchorId'
+    | 'sourceCommitHash'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly custodyRecords: ShashinCustodyRecord.ObjectSet;
+    readonly custodyRecord: $SingleLinkAccessor<ShashinCustodyRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BytesMatch'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bytesMatch: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,15 +54,21 @@ export namespace MigrationLedger {
     /**
      *   property status: active
      *
+     *   display name: 'CustodyId'
+     */
+    readonly custodyId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EntryCount'
      */
-    readonly entityId: $PropType['string'];
+    readonly entryCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -75,33 +84,45 @@ export namespace MigrationLedger {
     /**
      *   property status: active
      *
-     *   display name: 'MigratedAt'
+     *   display name: 'LedgerId'
      */
-    readonly migratedAt: $PropType['timestamp'] | undefined;
+    readonly ledgerId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'MigrationStatus'
+     *   display name: 'MigrationWave'
      */
-    readonly migrationStatus: $PropType['string'] | undefined;
+    readonly migrationWave: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceByteTotal'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceByteTotal: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceRepo'
+     *   display name: 'Reconciled'
      */
-    readonly sourceRepo: $PropType['string'] | undefined;
+    readonly reconciled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetByteTotal'
+     *   display name: 'ReconciledAt'
      */
-    readonly targetByteTotal: $PropType['integer'] | undefined;
+    readonly reconciledAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceCommitHash'
+     */
+    readonly sourceCommitHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,17 +156,17 @@ export interface MigrationLedger extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MigrationLedger';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'ledgerId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MigrationLedger.ObjectSet;
     props: MigrationLedger.Props;
     linksType: MigrationLedger.Links;
     strictProps: MigrationLedger.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'ledgerId';
     apiName: 'MigrationLedger';
-    description: 'A migration ledger record tracking source-to-target extraction, byte-level reconciliation, and custody chain continuity.';
-    displayName: '移行台帳';
+    description: 'Ledger recording migration events and reconciliation state for the shomeisyashin repository.';
+    displayName: 'Migration Ledger';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +174,24 @@ export interface MigrationLedger extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      custodyRecords: $ObjectMetadata.Link<ShashinCustodyRecord, true>;
+      custodyRecord: $ObjectMetadata.Link<ShashinCustodyRecord, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'ledgerId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BytesMatch'
+       *   display name: 'CanonicalTargetId'
        */
-      bytesMatch: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,15 +201,21 @@ export interface MigrationLedger extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CustodyId'
+       */
+      custodyId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EntryCount'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entryCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,33 +231,45 @@ export interface MigrationLedger extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MigratedAt'
+       *   display name: 'LedgerId'
        */
-      migratedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ledgerId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationStatus'
+       *   display name: 'MigrationWave'
        */
-      migrationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      migrationWave: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceByteTotal'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceByteTotal: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceRepo'
+       *   display name: 'Reconciled'
        */
-      sourceRepo: $PropertyDef<'string', 'nullable', 'single'>;
+      reconciled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetByteTotal'
+       *   display name: 'ReconciledAt'
        */
-      targetByteTotal: $PropertyDef<'integer', 'nullable', 'single'>;
+      reconciledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceCommitHash'
+       */
+      sourceCommitHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +285,7 @@ export interface MigrationLedger extends $ObjectTypeDefinition {
     };
     rid: 'ri.MigrationLedger';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'ledgerId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +295,7 @@ export const MigrationLedger = {
   type: 'object',
   apiName: 'MigrationLedger',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'ledgerId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MigrationLedger',

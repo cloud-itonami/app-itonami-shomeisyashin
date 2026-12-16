@@ -12,8 +12,10 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   BlueprintRegistryEntry,
+  RepositoryAnchor,
   KotodamaArtifact,
   MigrationLedger,
+  SekaiShushuDomain,
   ShashinCustodyRecord,
   ShomeishashinSpec,
 } from './ontology/objects.js';

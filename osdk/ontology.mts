@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,125 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-shomeisyashin under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objShomeishashinSpec = defineObject({
   apiName: "ShomeishashinSpec",
-  displayName: "証明写真仕様",
-  pluralDisplayName: "証明写真仕様s",
-  description: "A passport or resume photo specification record defining pixel dimensions, DPI, background color, and face positioning rules.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  displayName: "Shomeishashin Specification",
+  pluralDisplayName: "Shomeishashin Specifications",
+  description: "Immutable specification record for the shomeisyashin ID-photo conversion service, including ISIC classification and source provenance.",
+  primaryKeyPropertyApiName: "specId",
+  titlePropertyApiName: "specId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    specCode: str(),
-    widthPx: int(),
-    heightPx: int(),
-    dpiValue: dbl(),
-    backgroundHex: str(),
-    faceRatioMin: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objShashinCustodyRecord = defineObject({
-  apiName: "ShashinCustodyRecord",
-  displayName: "写真保管記録",
-  pluralDisplayName: "写真保管記録s",
-  description: "A custody record tracking the provenance, byte-level integrity, and cryptographic verification of a stored photo artifact.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    sourceTreeHash: str(),
-    byteCount: int(),
-    fileCount: int(),
-    isVerified: bool(),
-    verifiedAt: ts(),
-    custodyChainDepth: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotodamaArtifact = defineObject({
-  apiName: "KotodamaArtifact",
-  displayName: "言霊アーティファクト",
-  pluralDisplayName: "言霊アーティファクトs",
-  description: "A Kotodama S-form artifact record containing the JSON-LD manifest and WASM module reference for a deployable unit.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    artifactHash: str(),
-    wasmModuleRef: str(),
-    svelteEntryPath: str(),
-    buildTarget: str(),
-    isDeployable: bool(),
-    lastBuiltAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    specId: str(),
+    isicRev5Code: str(),
+    domainSlug: str(),
+    sourceFileCount: int(),
+    sourceByteTotal: int(),
+    artifactId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,24 +153,81 @@ export const objKotodamaArtifact = defineObject({
 
 export const objBlueprintRegistryEntry = defineObject({
   apiName: "BlueprintRegistryEntry",
-  displayName: "設計図登録",
-  pluralDisplayName: "設計図登録s",
-  description: "A registry entry linking a blueprint.edn definition to its ISIC Rev.5 classification and domain tag.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  displayName: "Blueprint Registry Entry",
+  pluralDisplayName: "Blueprint Registry Entrys",
+  description: "Registry entry linking a blueprint.edn definition to its ISIC classification and domain metadata.",
+  primaryKeyPropertyApiName: "entryId",
+  titlePropertyApiName: "entryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
+    entryId: str(),
     blueprintId: str(),
-    isicCode: str(),
-    domainTag: str(),
-    waveNumber: int(),
-    isRegistered: bool(),
+    blueprintName: str(),
+    isicRev5Code: str(),
+    domainSlug: str(),
     registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    specId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKotodamaArtifact = defineObject({
+  apiName: "KotodamaArtifact",
+  displayName: "Kotodama Artifact",
+  pluralDisplayName: "Kotodama Artifacts",
+  description: "Kotodama S-form artifact representing a governed ontology or SDK bundle with execution-mode and egress posture.",
+  primaryKeyPropertyApiName: "artifactId",
+  titlePropertyApiName: "artifactId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    artifactId: str(),
+    promotedAt: ts(),
+    svelteEntryBytes: int(),
+    statusLabel: str(),
+    entryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objShashinCustodyRecord = defineObject({
+  apiName: "ShashinCustodyRecord",
+  displayName: "Shashin Custody Record",
+  pluralDisplayName: "Shashin Custody Records",
+  description: "Custody record tracking byte-exact provenance and cryptographic verification of repository files.",
+  primaryKeyPropertyApiName: "custodyId",
+  titlePropertyApiName: "custodyId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    custodyId: str(),
+    fileCount: int(),
+    byteTotal: int(),
+    sha256Digest: str(),
+    custodyVerified: bool(),
+    verifiedAt: ts(),
+    specId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,56 +235,59 @@ export const objBlueprintRegistryEntry = defineObject({
 
 export const objMigrationLedger = defineObject({
   apiName: "MigrationLedger",
-  displayName: "移行台帳",
-  pluralDisplayName: "移行台帳s",
-  description: "A migration ledger record tracking source-to-target extraction, byte-level reconciliation, and custody chain continuity.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  displayName: "Migration Ledger",
+  pluralDisplayName: "Migration Ledgers",
+  description: "Ledger recording migration events and reconciliation state for the shomeisyashin repository.",
+  primaryKeyPropertyApiName: "ledgerId",
+  titlePropertyApiName: "ledgerId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    sourceRepo: str(),
-    sourceByteTotal: int(),
-    targetByteTotal: int(),
-    bytesMatch: bool(),
-    migratedAt: ts(),
-    migrationStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    ledgerId: str(),
+    migrationWave: int(),
+    reconciled: bool(),
+    reconciledAt: ts(),
+    sourceCommitHash: str(),
+    entryCount: int(),
+    custodyId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSpecGovernsCustody = defineLink({
-  apiName: "specGovernsCustody",
+export const linkSpecHasBlueprintEntry = defineLink({
+  apiName: "specHasBlueprintEntry",
   one: {
     object: objShomeishashinSpec,
     metadata: {
-      apiName: "custodyRecords",
-      displayName: "custodyRecords",
-      pluralDisplayName: "custodyRecords",
+      apiName: "blueprintEntries",
+      displayName: "blueprintEntries",
+      pluralDisplayName: "blueprintEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objShashinCustodyRecord,
+    object: objBlueprintRegistryEntry,
     metadata: {
-      apiName: "governingSpec",
-      displayName: "governingSpec",
-      pluralDisplayName: "governingSpec",
+      apiName: "specRecord",
+      displayName: "specRecord",
+      pluralDisplayName: "specRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "specId",
 });
 
-export const linkCustodyContainsArtifact = defineLink({
-  apiName: "custodyContainsArtifact",
+export const linkBlueprintEntryProducesArtifact = defineLink({
+  apiName: "blueprintEntryProducesArtifact",
   one: {
-    object: objShashinCustodyRecord,
+    object: objBlueprintRegistryEntry,
     metadata: {
       apiName: "kotodamaArtifacts",
       displayName: "kotodamaArtifacts",
@@ -242,42 +298,19 @@ export const linkCustodyContainsArtifact = defineLink({
   toMany: {
     object: objKotodamaArtifact,
     metadata: {
-      apiName: "custodyRecord",
-      displayName: "custodyRecord",
-      pluralDisplayName: "custodyRecord",
+      apiName: "blueprintEntry",
+      displayName: "blueprintEntry",
+      pluralDisplayName: "blueprintEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "entryId",
 });
 
-export const linkBlueprintRegistersEntry = defineLink({
-  apiName: "blueprintRegistersEntry",
+export const linkSpecHasCustodyRecord = defineLink({
+  apiName: "specHasCustodyRecord",
   one: {
-    object: objBlueprintRegistryEntry,
-    metadata: {
-      apiName: "governedSpecs",
-      displayName: "governedSpecs",
-      pluralDisplayName: "governedSpecs",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objShomeishashinSpec,
-    metadata: {
-      apiName: "registeringBlueprint",
-      displayName: "registeringBlueprint",
-      pluralDisplayName: "registeringBlueprint",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkMigrationTracksCustody = defineLink({
-  apiName: "migrationTracksCustody",
-  one: {
-    object: objMigrationLedger,
     metadata: {
       apiName: "custodyRecords",
       displayName: "custodyRecords",
@@ -288,68 +321,118 @@ export const linkMigrationTracksCustody = defineLink({
   toMany: {
     object: objShashinCustodyRecord,
     metadata: {
-      apiName: "trackingMigration",
-      displayName: "trackingMigration",
-      pluralDisplayName: "trackingMigration",
+      apiName: "specRecord",
+      displayName: "specRecord",
+      pluralDisplayName: "specRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "specId",
 });
 
-export const linkArtifactBuildsFromBlueprint = defineLink({
-  apiName: "artifactBuildsFromBlueprint",
+export const linkCustodyRecordTracksMigration = defineLink({
+  apiName: "custodyRecordTracksMigration",
   one: {
-    object: objKotodamaArtifact,
+    object: objShashinCustodyRecord,
     metadata: {
-      apiName: "sourceBlueprints",
-      displayName: "sourceBlueprints",
-      pluralDisplayName: "sourceBlueprints",
+      apiName: "migrationLedgers",
+      displayName: "migrationLedgers",
+      pluralDisplayName: "migrationLedgers",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objBlueprintRegistryEntry,
+    object: objMigrationLedger,
     metadata: {
-      apiName: "builtArtifacts",
-      displayName: "builtArtifacts",
-      pluralDisplayName: "builtArtifacts",
+      apiName: "custodyRecord",
+      displayName: "custodyRecord",
+      pluralDisplayName: "custodyRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "custodyId",
 });
 
-export const actionVerifyShashinCustody = defineCreateObjectAction({
-  objectType: objShashinCustodyRecord,
-  apiName: "verify-shashin-custody",
-  displayName: "保管検証",
-  description: "Runs cryptographic verification against the source tree hash and byte count to confirm custody integrity.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    sourceTreeHash: reqStr(),
-    byteCount: reqInt(),
-    fileCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkArtifactGovernedBySpec = defineLink({
+  apiName: "artifactGovernedBySpec",
+  one: {
+    object: objKotodamaArtifact,
+    metadata: {
+      apiName: "governingSpecs",
+      displayName: "governingSpecs",
+      pluralDisplayName: "governingSpecs",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objShomeishashinSpec,
+    metadata: {
+      apiName: "artifact",
+      displayName: "artifact",
+      pluralDisplayName: "artifact",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "artifactId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "shomeisyashinCustodyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "shomeisyashinCustodyGovernedRecords",
+      displayName: "shomeisyashinCustodyGovernedRecords",
+      pluralDisplayName: "shomeisyashinCustodyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objShomeishashinSpec,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "shomeisyashinCustodyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "shomeisyashinCustodyDomainItems",
+      displayName: "shomeisyashinCustodyDomainItems",
+      pluralDisplayName: "shomeisyashinCustodyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objShomeishashinSpec,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterBlueprintEntry = defineCreateObjectAction({
   objectType: objBlueprintRegistryEntry,
   apiName: "register-blueprint-entry",
-  displayName: "設計図登録",
-  description: "Registers a new blueprint.edn definition into the Itonami registry with ISIC Rev.5 classification.",
+  displayName: "Register Blueprint Entry",
+  description: "Registers a new blueprint.edn entry with ISIC Rev.5 classification validated against the org-un-isic structure table.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
+    entryId: reqStr(),
     blueprintId: reqStr(),
-    isicCode: reqStr(),
-    domainTag: reqStr(),
+    blueprintName: reqStr(),
+    isicRev5Code: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,14 +444,33 @@ export const actionRegisterBlueprintEntry = defineCreateObjectAction({
 export const actionPromoteKotodamaArtifact = defineCreateObjectAction({
   objectType: objKotodamaArtifact,
   apiName: "promote-kotodama-artifact",
-  displayName: "言霊昇格",
-  description: "Marks a Kotodama artifact as deployable after passing build and manifest validation.",
+  displayName: "Promote Kotodama Artifact",
+  description: "Promotes a Kotodama artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, binding the validation digest.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    artifactHash: reqStr(),
-    wasmModuleRef: reqStr(),
-    svelteEntryPath: reqStr(),
+    artifactId: reqStr(),
+    promotedAt: reqTs(),
+    svelteEntryBytes: reqInt(),
+    statusLabel: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyShashinCustody = defineCreateObjectAction({
+  objectType: objShashinCustodyRecord,
+  apiName: "verify-shashin-custody",
+  displayName: "Verify Shashin Custody",
+  description: "Runs cryptographic custody verification to confirm byte-exact provenance against the source GitHub tree.",
+  status: "active",
+  parameterConfiguration: {
+    custodyId: reqStr(),
+    fileCount: reqInt(),
+    byteTotal: reqInt(),
+    sha256Digest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,14 +482,14 @@ export const actionPromoteKotodamaArtifact = defineCreateObjectAction({
 export const actionReconcileMigrationLedger = defineCreateObjectAction({
   objectType: objMigrationLedger,
   apiName: "reconcile-migration-ledger",
-  displayName: "移行照合",
-  description: "Reconciles source and target byte totals and updates the bytesMatch flag.",
+  displayName: "Reconcile Migration Ledger",
+  description: "Reconciles the migration ledger against the source commit hash and marks the ledger as reconciled.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    sourceRepo: reqStr(),
-    sourceByteTotal: reqInt(),
-    targetByteTotal: reqInt(),
+    ledgerId: reqStr(),
+    migrationWave: reqInt(),
+    reconciled: reqBool(),
+    reconciledAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -399,14 +501,14 @@ export const actionReconcileMigrationLedger = defineCreateObjectAction({
 export const actionDeprecateShomeishashinSpec = defineCreateObjectAction({
   objectType: objShomeishashinSpec,
   apiName: "deprecate-shomeishashin-spec",
-  displayName: "仕様廃止",
-  description: "Sets isActive to false on a photo specification, preventing new conversions from referencing it.",
+  displayName: "Deprecate Shomeishashin Spec",
+  description: "Marks a shomeishashin specification as deprecated, halting further artifact promotion against it.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    specCode: reqStr(),
-    widthPx: reqInt(),
-    heightPx: reqInt(),
+    specId: reqStr(),
+    isicRev5Code: reqStr(),
+    domainSlug: reqStr(),
+    sourceFileCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

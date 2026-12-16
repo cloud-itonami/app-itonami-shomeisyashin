@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ShomeishashinSpec } from './ShomeishashinSpec.js';
-import type { KotodamaArtifact } from './KotodamaArtifact.js';
 import type { MigrationLedger } from './MigrationLedger.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,33 +18,41 @@ import type {
 
 export namespace ShashinCustodyRecord {
   export type PropertyKeys =
-    | 'byteCount'
+    | 'byteTotal'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'custodyChainDepth'
+    | 'custodyId'
+    | 'custodyVerified'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'fileCount'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'sourceTreeHash'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sha256Digest'
+    | 'specId'
     | 'updatedAt'
     | 'validationDigest'
     | 'verifiedAt';
 
   export interface Links {
-    readonly governingSpec: $SingleLinkAccessor<ShomeishashinSpec>;
-    readonly kotodamaArtifacts: KotodamaArtifact.ObjectSet;
-    readonly trackingMigration: $SingleLinkAccessor<MigrationLedger>;
+    readonly migrationLedgers: MigrationLedger.ObjectSet;
+    readonly specRecord: $SingleLinkAccessor<ShomeishashinSpec>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ByteCount'
+     *   display name: 'ByteTotal'
      */
-    readonly byteCount: $PropType['integer'] | undefined;
+    readonly byteTotal: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,21 +62,21 @@ export namespace ShashinCustodyRecord {
     /**
      *   property status: active
      *
-     *   display name: 'CustodyChainDepth'
+     *   display name: 'CustodyId'
      */
-    readonly custodyChainDepth: $PropType['integer'] | undefined;
+    readonly custodyId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'CustodyVerified'
+     */
+    readonly custodyVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -91,15 +98,27 @@ export namespace ShashinCustodyRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceTreeHash'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceTreeHash: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sha256Digest'
+     */
+    readonly sha256Digest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SpecId'
+     */
+    readonly specId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,17 +158,17 @@ export interface ShashinCustodyRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ShashinCustodyRecord';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'custodyId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ShashinCustodyRecord.ObjectSet;
     props: ShashinCustodyRecord.Props;
     linksType: ShashinCustodyRecord.Links;
     strictProps: ShashinCustodyRecord.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'custodyId';
     apiName: 'ShashinCustodyRecord';
-    description: 'A custody record tracking the provenance, byte-level integrity, and cryptographic verification of a stored photo artifact.';
-    displayName: '写真保管記録';
+    description: 'Custody record tracking byte-exact provenance and cryptographic verification of repository files.';
+    displayName: 'Shashin Custody Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,26 +176,31 @@ export interface ShashinCustodyRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingSpec: $ObjectMetadata.Link<ShomeishashinSpec, false>;
-      kotodamaArtifacts: $ObjectMetadata.Link<KotodamaArtifact, true>;
-      trackingMigration: $ObjectMetadata.Link<MigrationLedger, false>;
+      migrationLedgers: $ObjectMetadata.Link<MigrationLedger, true>;
+      specRecord: $ObjectMetadata.Link<ShomeishashinSpec, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'custodyId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ByteCount'
+       *   display name: 'ByteTotal'
        */
-      byteCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      byteTotal: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,21 +210,21 @@ export interface ShashinCustodyRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CustodyChainDepth'
+       *   display name: 'CustodyId'
        */
-      custodyChainDepth: $PropertyDef<'integer', 'nullable', 'single'>;
+      custodyId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CustodyVerified'
+       */
+      custodyVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +246,27 @@ export interface ShashinCustodyRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceTreeHash'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceTreeHash: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sha256Digest'
+       */
+      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SpecId'
+       */
+      specId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,7 +288,7 @@ export interface ShashinCustodyRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.ShashinCustodyRecord';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'custodyId';
     type: 'object';
     visibility: undefined;
   };
@@ -262,7 +298,7 @@ export const ShashinCustodyRecord = {
   type: 'object',
   apiName: 'ShashinCustodyRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'custodyId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ShashinCustodyRecord',

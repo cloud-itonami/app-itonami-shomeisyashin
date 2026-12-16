@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace reconcileMigrationLedger {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bytesMatch: {
-      displayName: 'BytesMatch';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,17 +23,23 @@ export namespace reconcileMigrationLedger {
       nullable: false;
       type: 'timestamp';
     };
+    custodyId: {
+      displayName: 'CustodyId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
+    entryCount: {
+      displayName: 'EntryCount';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'integer';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,35 +53,47 @@ export namespace reconcileMigrationLedger {
       nullable: false;
       type: 'string';
     };
-    migratedAt: {
-      displayName: 'MigratedAt';
+    ledgerId: {
+      displayName: 'LedgerId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    migrationWave: {
+      displayName: 'MigrationWave';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    reconciled: {
+      displayName: 'Reconciled';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    reconciledAt: {
+      displayName: 'ReconciledAt';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
-    migrationStatus: {
-      displayName: 'MigrationStatus';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    sourceByteTotal: {
-      displayName: 'SourceByteTotal';
+    sourceCommitHash: {
+      displayName: 'SourceCommitHash';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    sourceRepo: {
-      displayName: 'SourceRepo';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
-    };
-    targetByteTotal: {
-      displayName: 'TargetByteTotal';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +110,36 @@ export namespace reconcileMigrationLedger {
   };
 
   /**
-   * Reconciles source and target byte totals and updates the bytesMatch flag.
+   * Reconciles the migration ledger against the source commit hash and marks the ledger as reconciled.
    */
   export interface Params {
-    readonly bytesMatch?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly custodyId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly entryCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly migratedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ledgerId: ActionParam.PrimitiveType<'string'>;
 
-    readonly migrationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly migrationWave: ActionParam.PrimitiveType<'integer'>;
 
-    readonly sourceByteTotal: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceRepo: ActionParam.PrimitiveType<'string'>;
+    readonly reconciled: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly targetByteTotal: ActionParam.PrimitiveType<'integer'>;
+    readonly reconciledAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceCommitHash?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace reconcileMigrationLedger {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Reconciles source and target byte totals and updates the bytesMatch flag.
+     * Reconciles the migration ledger against the source commit hash and marks the ledger as reconciled.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: reconcileMigrationLedger.Params,
@@ -140,31 +164,34 @@ export namespace reconcileMigrationLedger {
 }
 
 /**
- * Reconciles source and target byte totals and updates the bytesMatch flag.
+ * Reconciles the migration ledger against the source commit hash and marks the ledger as reconciled.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [bytesMatch]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [custodyId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"integer">} [entryCount]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [migratedAt]
- * @param {ActionParam.PrimitiveType<"string">} [migrationStatus]
- * @param {ActionParam.PrimitiveType<"integer">} sourceByteTotal
- * @param {ActionParam.PrimitiveType<"string">} sourceRepo
- * @param {ActionParam.PrimitiveType<"integer">} targetByteTotal
+ * @param {ActionParam.PrimitiveType<"string">} ledgerId
+ * @param {ActionParam.PrimitiveType<"integer">} migrationWave
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} reconciled
+ * @param {ActionParam.PrimitiveType<"timestamp">} reconciledAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceCommitHash]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface reconcileMigrationLedger extends ActionDefinition<reconcileMigrationLedger.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'reconcileMigrationLedger';
-    description: 'Reconciles source and target byte totals and updates the bytesMatch flag.';
-    displayName: '移行照合';
+    description: 'Reconciles the migration ledger against the source commit hash and marks the ledger as reconciled.';
+    displayName: 'Reconcile Migration Ledger';
     modifiedEntities: {
       MigrationLedger: {
         created: true;

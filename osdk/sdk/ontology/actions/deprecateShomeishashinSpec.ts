@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deprecateShomeishashinSpec {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    backgroundHex: {
-      displayName: 'BackgroundHex';
+    artifactId: {
+      displayName: 'ArtifactId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -23,11 +29,11 @@ export namespace deprecateShomeishashinSpec {
       nullable: false;
       type: 'timestamp';
     };
-    dpiValue: {
-      displayName: 'DpiValue';
+    domainSlug: {
+      displayName: 'DomainSlug';
       multiplicity: false;
-      nullable: true;
-      type: 'double';
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -35,23 +41,11 @@ export namespace deprecateShomeishashinSpec {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    faceRatioMin: {
-      displayName: 'FaceRatioMin';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -59,14 +53,38 @@ export namespace deprecateShomeishashinSpec {
       nullable: false;
       type: 'string';
     };
-    heightPx: {
-      displayName: 'HeightPx';
+    isicRev5Code: {
+      displayName: 'IsicRev5Code';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceByteTotal: {
+      displayName: 'SourceByteTotal';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    sourceFileCount: {
+      displayName: 'SourceFileCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    specCode: {
-      displayName: 'SpecCode';
+    specId: {
+      displayName: 'SpecId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -83,49 +101,47 @@ export namespace deprecateShomeishashinSpec {
       nullable: false;
       type: 'string';
     };
-    widthPx: {
-      displayName: 'WidthPx';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
   };
 
   /**
-   * Sets isActive to false on a photo specification, preventing new conversions from referencing it.
+   * Marks a shomeishashin specification as deprecated, halting further artifact promotion against it.
    */
   export interface Params {
-    readonly backgroundHex?: ActionParam.PrimitiveType<'string'> | null;
+    readonly artifactId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly dpiValue?: ActionParam.PrimitiveType<'double'> | null;
+    readonly domainSlug: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
-
-    readonly faceRatioMin?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly heightPx: ActionParam.PrimitiveType<'integer'>;
+    readonly isicRev5Code: ActionParam.PrimitiveType<'string'>;
 
-    readonly specCode: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceByteTotal?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly sourceFileCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly specId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly widthPx: ActionParam.PrimitiveType<'integer'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Sets isActive to false on a photo specification, preventing new conversions from referencing it.
+     * Marks a shomeishashin specification as deprecated, halting further artifact promotion against it.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deprecateShomeishashinSpec.Params,
@@ -140,31 +156,33 @@ export namespace deprecateShomeishashinSpec {
 }
 
 /**
- * Sets isActive to false on a photo specification, preventing new conversions from referencing it.
+ * Marks a shomeishashin specification as deprecated, halting further artifact promotion against it.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [backgroundHex]
+ * @param {ActionParam.PrimitiveType<"string">} [artifactId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} [dpiValue]
+ * @param {ActionParam.PrimitiveType<"string">} domainSlug
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"double">} [faceRatioMin]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} heightPx
- * @param {ActionParam.PrimitiveType<"string">} specCode
+ * @param {ActionParam.PrimitiveType<"string">} isicRev5Code
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [sourceByteTotal]
+ * @param {ActionParam.PrimitiveType<"integer">} sourceFileCount
+ * @param {ActionParam.PrimitiveType<"string">} specId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} widthPx
  */
 export interface deprecateShomeishashinSpec extends ActionDefinition<deprecateShomeishashinSpec.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deprecateShomeishashinSpec';
-    description: 'Sets isActive to false on a photo specification, preventing new conversions from referencing it.';
-    displayName: '仕様廃止';
+    description: 'Marks a shomeishashin specification as deprecated, halting further artifact promotion against it.';
+    displayName: 'Deprecate Shomeishashin Spec';
     modifiedEntities: {
       ShomeishashinSpec: {
         created: true;

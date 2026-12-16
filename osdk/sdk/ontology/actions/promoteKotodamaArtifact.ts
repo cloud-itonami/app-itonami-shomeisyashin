@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteKotodamaArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactHash: {
-      displayName: 'ArtifactHash';
+    artifactId: {
+      displayName: 'ArtifactId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    buildTarget: {
-      displayName: 'BuildTarget';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -35,10 +35,10 @@ export namespace promoteKotodamaArtifact {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
+    entryId: {
+      displayName: 'EntryId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     executionMode: {
@@ -53,23 +53,35 @@ export namespace promoteKotodamaArtifact {
       nullable: false;
       type: 'string';
     };
-    isDeployable: {
-      displayName: 'IsDeployable';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    lastBuiltAt: {
-      displayName: 'LastBuiltAt';
+    promotedAt: {
+      displayName: 'PromotedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    svelteEntryPath: {
-      displayName: 'SvelteEntryPath';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    svelteEntryBytes: {
+      displayName: 'SvelteEntryBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,49 +95,45 @@ export namespace promoteKotodamaArtifact {
       nullable: false;
       type: 'string';
     };
-    wasmModuleRef: {
-      displayName: 'WasmModuleRef';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Marks a Kotodama artifact as deployable after passing build and manifest validation.
+   * Promotes a Kotodama artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, binding the validation digest.
    */
   export interface Params {
-    readonly artifactHash: ActionParam.PrimitiveType<'string'>;
+    readonly artifactId: ActionParam.PrimitiveType<'string'>;
 
-    readonly buildTarget?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly entryId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeployable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastBuiltAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly promotedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly svelteEntryPath: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly svelteEntryBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly wasmModuleRef: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a Kotodama artifact as deployable after passing build and manifest validation.
+     * Promotes a Kotodama artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, binding the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteKotodamaArtifact.Params,
@@ -140,31 +148,32 @@ export namespace promoteKotodamaArtifact {
 }
 
 /**
- * Marks a Kotodama artifact as deployable after passing build and manifest validation.
+ * Promotes a Kotodama artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, binding the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactHash
- * @param {ActionParam.PrimitiveType<"string">} [buildTarget]
+ * @param {ActionParam.PrimitiveType<"string">} artifactId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} [entryId]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeployable]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastBuiltAt]
- * @param {ActionParam.PrimitiveType<"string">} svelteEntryPath
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} promotedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
+ * @param {ActionParam.PrimitiveType<"integer">} svelteEntryBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} wasmModuleRef
  */
 export interface promoteKotodamaArtifact extends ActionDefinition<promoteKotodamaArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteKotodamaArtifact';
-    description: 'Marks a Kotodama artifact as deployable after passing build and manifest validation.';
-    displayName: '言霊昇格';
+    description: 'Promotes a Kotodama artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, binding the validation digest.';
+    displayName: 'Promote Kotodama Artifact';
     modifiedEntities: {
       KotodamaArtifact: {
         created: true;

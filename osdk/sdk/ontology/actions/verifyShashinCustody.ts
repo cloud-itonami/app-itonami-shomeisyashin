@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyShashinCustody {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    byteCount: {
-      displayName: 'ByteCount';
+    byteTotal: {
+      displayName: 'ByteTotal';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,23 +29,23 @@ export namespace verifyShashinCustody {
       nullable: false;
       type: 'timestamp';
     };
-    custodyChainDepth: {
-      displayName: 'CustodyChainDepth';
+    custodyId: {
+      displayName: 'CustodyId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    custodyVerified: {
+      displayName: 'CustodyVerified';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'boolean';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,16 +65,28 @@ export namespace verifyShashinCustody {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    sourceTreeHash: {
-      displayName: 'SourceTreeHash';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sha256Digest: {
+      displayName: 'Sha256Digest';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    specId: {
+      displayName: 'SpecId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,18 +110,20 @@ export namespace verifyShashinCustody {
   };
 
   /**
-   * Runs cryptographic verification against the source tree hash and byte count to confirm custody integrity.
+   * Runs cryptographic custody verification to confirm byte-exact provenance against the source GitHub tree.
    */
   export interface Params {
-    readonly byteCount: ActionParam.PrimitiveType<'integer'>;
+    readonly byteTotal: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly custodyChainDepth?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly custodyId: ActionParam.PrimitiveType<'string'>;
+
+    readonly custodyVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -111,9 +131,13 @@ export namespace verifyShashinCustody {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceTreeHash: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sha256Digest: ActionParam.PrimitiveType<'string'>;
+
+    readonly specId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace verifyShashinCustody {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs cryptographic verification against the source tree hash and byte count to confirm custody integrity.
+     * Runs cryptographic custody verification to confirm byte-exact provenance against the source GitHub tree.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyShashinCustody.Params,
@@ -140,22 +164,25 @@ export namespace verifyShashinCustody {
 }
 
 /**
- * Runs cryptographic verification against the source tree hash and byte count to confirm custody integrity.
+ * Runs cryptographic custody verification to confirm byte-exact provenance against the source GitHub tree.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} byteCount
+ * @param {ActionParam.PrimitiveType<"integer">} byteTotal
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [custodyChainDepth]
+ * @param {ActionParam.PrimitiveType<"string">} custodyId
+ * @param {ActionParam.PrimitiveType<"boolean">} [custodyVerified]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"integer">} fileCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} sourceTreeHash
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sha256Digest
+ * @param {ActionParam.PrimitiveType<"string">} [specId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
@@ -163,8 +190,8 @@ export namespace verifyShashinCustody {
 export interface verifyShashinCustody extends ActionDefinition<verifyShashinCustody.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyShashinCustody';
-    description: 'Runs cryptographic verification against the source tree hash and byte count to confirm custody integrity.';
-    displayName: '保管検証';
+    description: 'Runs cryptographic custody verification to confirm byte-exact provenance against the source GitHub tree.';
+    displayName: 'Verify Shashin Custody';
     modifiedEntities: {
       ShashinCustodyRecord: {
         created: true;
