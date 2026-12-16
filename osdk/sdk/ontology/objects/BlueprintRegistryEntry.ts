@@ -19,22 +19,25 @@ import type {
 export namespace BlueprintRegistryEntry {
   export type PropertyKeys =
     | 'blueprintId'
+    | 'blueprintName'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'domainTag'
+    | 'domainSlug'
     | 'egressPermitted'
-    | 'entityId'
+    | 'entryId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isicCode'
-    | 'isRegistered'
+    | 'isicRev5Code'
+    | 'ontologyVerificationState'
     | 'registeredAt'
+    | 'repositoryAnchorId'
+    | 'specId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'waveNumber';
+    | 'validationDigest';
 
   export interface Links {
-    readonly builtArtifacts: $SingleLinkAccessor<KotodamaArtifact>;
-    readonly governedSpecs: ShomeishashinSpec.ObjectSet;
+    readonly kotodamaArtifacts: KotodamaArtifact.ObjectSet;
+    readonly specRecord: $SingleLinkAccessor<ShomeishashinSpec>;
   }
 
   export interface Props {
@@ -47,15 +50,27 @@ export namespace BlueprintRegistryEntry {
     /**
      *   property status: active
      *
+     *   display name: 'BlueprintName'
+     */
+    readonly blueprintName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DomainTag'
+     *   display name: 'DomainSlug'
      */
-    readonly domainTag: $PropType['string'] | undefined;
+    readonly domainSlug: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,9 +80,9 @@ export namespace BlueprintRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EntryId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entryId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -83,21 +98,33 @@ export namespace BlueprintRegistryEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsicCode'
+     *   display name: 'IsicRev5Code'
      */
-    readonly isicCode: $PropType['string'] | undefined;
+    readonly isicRev5Code: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsRegistered'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isRegistered: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SpecId'
+     */
+    readonly specId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,12 +137,6 @@ export namespace BlueprintRegistryEntry {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WaveNumber'
-     */
-    readonly waveNumber: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,17 +158,17 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'BlueprintRegistryEntry';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'entryId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: BlueprintRegistryEntry.ObjectSet;
     props: BlueprintRegistryEntry.Props;
     linksType: BlueprintRegistryEntry.Links;
     strictProps: BlueprintRegistryEntry.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'entryId';
     apiName: 'BlueprintRegistryEntry';
-    description: 'A registry entry linking a blueprint.edn definition to its ISIC Rev.5 classification and domain tag.';
-    displayName: '設計図登録';
+    description: 'Registry entry linking a blueprint.edn definition to its ISIC classification and domain metadata.';
+    displayName: 'Blueprint Registry Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,17 +176,17 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      builtArtifacts: $ObjectMetadata.Link<KotodamaArtifact, false>;
-      governedSpecs: $ObjectMetadata.Link<ShomeishashinSpec, true>;
+      kotodamaArtifacts: $ObjectMetadata.Link<KotodamaArtifact, true>;
+      specRecord: $ObjectMetadata.Link<ShomeishashinSpec, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'entryId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -177,15 +198,27 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'BlueprintName'
+       */
+      blueprintName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DomainTag'
+       *   display name: 'DomainSlug'
        */
-      domainTag: $PropertyDef<'string', 'nullable', 'single'>;
+      domainSlug: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,9 +228,9 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EntryId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,21 +246,33 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsicCode'
+       *   display name: 'IsicRev5Code'
        */
-      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      isicRev5Code: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsRegistered'
+       *   display name: 'OntologyVerificationState'
        */
-      isRegistered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SpecId'
+       */
+      specId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,16 +285,10 @@ export interface BlueprintRegistryEntry extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WaveNumber'
-       */
-      waveNumber: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.BlueprintRegistryEntry';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'entryId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +298,7 @@ export const BlueprintRegistryEntry = {
   type: 'object',
   apiName: 'BlueprintRegistryEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'entryId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.BlueprintRegistryEntry',

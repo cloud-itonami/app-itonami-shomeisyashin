@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-shomeisyashin" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-shomeisyashin-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.shomeisyashinphotometry" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.shomeisyashincustody" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiShomeisyashin" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Shomeisyashin ID Photo Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for passport and resume ID photo conversion specifications, custody records, and Kotodama S-form artifact verification within the Itonami platform." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/shomeisyashin-photometry-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Shomeishashin Custody Ontology" as const;
+export const ONTOLOGY_SUMMARY = "Governs the byte-exact custody, blueprint registration, and Kotodama artifact lifecycle for the shomeisyashin (証明写真) ID-photo conversion repository." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "shomeisyashinCustodyToRepositoryAnchor",
+    "fromObject": "ShomeishashinSpec",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "shomeisyashinCustodyToCanonicalParent",
+    "fromObject": "ShomeishashinSpec",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 3 as const;
+export const SDK_PACKAGE_NAME = "@itonami/shomeisyashin-custody-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,32 +39,32 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ShomeishashinSpec": "entityId",
-  "ShashinCustodyRecord": "entityId",
-  "KotodamaArtifact": "entityId",
-  "BlueprintRegistryEntry": "entityId",
-  "MigrationLedger": "entityId"
+  "ShomeishashinSpec": "specId",
+  "BlueprintRegistryEntry": "entryId",
+  "KotodamaArtifact": "artifactId",
+  "ShashinCustodyRecord": "custodyId",
+  "MigrationLedger": "ledgerId"
 } as const;
 export const ACTION_BINDINGS = {
-  "verify-shashin-custody": {
-    "objectType": "ShashinCustodyRecord",
-    "primaryKey": "entityId"
-  },
   "register-blueprint-entry": {
     "objectType": "BlueprintRegistryEntry",
-    "primaryKey": "entityId"
+    "primaryKey": "entryId"
   },
   "promote-kotodama-artifact": {
     "objectType": "KotodamaArtifact",
-    "primaryKey": "entityId"
+    "primaryKey": "artifactId"
+  },
+  "verify-shashin-custody": {
+    "objectType": "ShashinCustodyRecord",
+    "primaryKey": "custodyId"
   },
   "reconcile-migration-ledger": {
     "objectType": "MigrationLedger",
-    "primaryKey": "entityId"
+    "primaryKey": "ledgerId"
   },
   "deprecate-shomeishashin-spec": {
     "objectType": "ShomeishashinSpec",
-    "primaryKey": "entityId"
+    "primaryKey": "specId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

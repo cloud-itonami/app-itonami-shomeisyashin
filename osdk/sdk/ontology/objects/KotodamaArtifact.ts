@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ShashinCustodyRecord } from './ShashinCustodyRecord.js';
 import type { BlueprintRegistryEntry } from './BlueprintRegistryEntry.js';
+import type { ShomeishashinSpec } from './ShomeishashinSpec.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,38 +18,39 @@ import type {
 
 export namespace KotodamaArtifact {
   export type PropertyKeys =
-    | 'artifactHash'
-    | 'buildTarget'
+    | 'artifactId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
+    | 'entryId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployable'
-    | 'lastBuiltAt'
-    | 'svelteEntryPath'
+    | 'ontologyVerificationState'
+    | 'promotedAt'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
+    | 'svelteEntryBytes'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wasmModuleRef';
+    | 'validationDigest';
 
   export interface Links {
-    readonly custodyRecord: $SingleLinkAccessor<ShashinCustodyRecord>;
-    readonly sourceBlueprints: BlueprintRegistryEntry.ObjectSet;
+    readonly blueprintEntry: $SingleLinkAccessor<BlueprintRegistryEntry>;
+    readonly governingSpecs: ShomeishashinSpec.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactHash'
+     *   display name: 'ArtifactId'
      */
-    readonly artifactHash: $PropType['string'] | undefined;
+    readonly artifactId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'BuildTarget'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildTarget: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,9 +66,9 @@ export namespace KotodamaArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EntryId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,21 +84,33 @@ export namespace KotodamaArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployable'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isDeployable: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastBuiltAt'
+     *   display name: 'PromotedAt'
      */
-    readonly lastBuiltAt: $PropType['timestamp'] | undefined;
+    readonly promotedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SvelteEntryPath'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly svelteEntryPath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SvelteEntryBytes'
+     */
+    readonly svelteEntryBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -110,12 +123,6 @@ export namespace KotodamaArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WasmModuleRef'
-     */
-    readonly wasmModuleRef: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,17 +144,17 @@ export interface KotodamaArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KotodamaArtifact';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'artifactId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KotodamaArtifact.ObjectSet;
     props: KotodamaArtifact.Props;
     linksType: KotodamaArtifact.Links;
     strictProps: KotodamaArtifact.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'artifactId';
     apiName: 'KotodamaArtifact';
-    description: 'A Kotodama S-form artifact record containing the JSON-LD manifest and WASM module reference for a deployable unit.';
-    displayName: '言霊アーティファクト';
+    description: 'Kotodama S-form artifact representing a governed ontology or SDK bundle with execution-mode and egress posture.';
+    displayName: 'Kotodama Artifact';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,31 +162,31 @@ export interface KotodamaArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      custodyRecord: $ObjectMetadata.Link<ShashinCustodyRecord, false>;
-      sourceBlueprints: $ObjectMetadata.Link<BlueprintRegistryEntry, true>;
+      blueprintEntry: $ObjectMetadata.Link<BlueprintRegistryEntry, false>;
+      governingSpecs: $ObjectMetadata.Link<ShomeishashinSpec, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'artifactId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactHash'
+       *   display name: 'ArtifactId'
        */
-      artifactHash: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildTarget'
+       *   display name: 'CanonicalTargetId'
        */
-      buildTarget: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,9 +202,9 @@ export interface KotodamaArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EntryId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,21 +220,33 @@ export interface KotodamaArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployable'
+       *   display name: 'OntologyVerificationState'
        */
-      isDeployable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastBuiltAt'
+       *   display name: 'PromotedAt'
        */
-      lastBuiltAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      promotedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SvelteEntryPath'
+       *   display name: 'RepositoryAnchorId'
        */
-      svelteEntryPath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SvelteEntryBytes'
+       */
+      svelteEntryBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,16 +259,10 @@ export interface KotodamaArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WasmModuleRef'
-       */
-      wasmModuleRef: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KotodamaArtifact';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'artifactId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +272,7 @@ export const KotodamaArtifact = {
   type: 'object',
   apiName: 'KotodamaArtifact',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'artifactId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KotodamaArtifact',

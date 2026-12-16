@@ -1,8 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ShashinCustodyRecord } from './ShashinCustodyRecord.js';
 import type { BlueprintRegistryEntry } from './BlueprintRegistryEntry.js';
+import type { ShashinCustodyRecord } from './ShashinCustodyRecord.js';
+import type { KotodamaArtifact } from './KotodamaArtifact.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +21,43 @@ import type {
 
 export namespace ShomeishashinSpec {
   export type PropertyKeys =
-    | 'backgroundHex'
+    | 'artifactId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dpiValue'
+    | 'domainSlug'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
-    | 'faceRatioMin'
     | 'governanceStatus'
-    | 'heightPx'
-    | 'specCode'
+    | 'isicRev5Code'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceByteTotal'
+    | 'sourceFileCount'
+    | 'specId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'widthPx';
+    | 'validationDigest';
 
   export interface Links {
+    readonly artifact: $SingleLinkAccessor<KotodamaArtifact>;
+    readonly blueprintEntries: BlueprintRegistryEntry.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly custodyRecords: ShashinCustodyRecord.ObjectSet;
-    readonly registeringBlueprint: $SingleLinkAccessor<BlueprintRegistryEntry>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BackgroundHex'
+     *   display name: 'ArtifactId'
      */
-    readonly backgroundHex: $PropType['string'] | undefined;
+    readonly artifactId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,9 +67,9 @@ export namespace ShomeishashinSpec {
     /**
      *   property status: active
      *
-     *   display name: 'DpiValue'
+     *   display name: 'DomainSlug'
      */
-    readonly dpiValue: $PropType['double'] | undefined;
+    readonly domainSlug: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,21 +79,9 @@ export namespace ShomeishashinSpec {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FaceRatioMin'
-     */
-    readonly faceRatioMin: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -89,15 +91,39 @@ export namespace ShomeishashinSpec {
     /**
      *   property status: active
      *
-     *   display name: 'HeightPx'
+     *   display name: 'IsicRev5Code'
      */
-    readonly heightPx: $PropType['integer'] | undefined;
+    readonly isicRev5Code: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpecCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly specCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceByteTotal'
+     */
+    readonly sourceByteTotal: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceFileCount'
+     */
+    readonly sourceFileCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SpecId'
+     */
+    readonly specId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -110,12 +136,6 @@ export namespace ShomeishashinSpec {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WidthPx'
-     */
-    readonly widthPx: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,17 +157,17 @@ export interface ShomeishashinSpec extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ShomeishashinSpec';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'specId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ShomeishashinSpec.ObjectSet;
     props: ShomeishashinSpec.Props;
     linksType: ShomeishashinSpec.Links;
     strictProps: ShomeishashinSpec.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'specId';
     apiName: 'ShomeishashinSpec';
-    description: 'A passport or resume photo specification record defining pixel dimensions, DPI, background color, and face positioning rules.';
-    displayName: '証明写真仕様';
+    description: 'Immutable specification record for the shomeisyashin ID-photo conversion service, including ISIC classification and source provenance.';
+    displayName: 'Shomeishashin Specification';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,25 +175,34 @@ export interface ShomeishashinSpec extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      artifact: $ObjectMetadata.Link<KotodamaArtifact, false>;
+      blueprintEntries: $ObjectMetadata.Link<BlueprintRegistryEntry, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       custodyRecords: $ObjectMetadata.Link<ShashinCustodyRecord, true>;
-      registeringBlueprint: $ObjectMetadata.Link<BlueprintRegistryEntry, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'specId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BackgroundHex'
+       *   display name: 'ArtifactId'
        */
-      backgroundHex: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,9 +212,9 @@ export interface ShomeishashinSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DpiValue'
+       *   display name: 'DomainSlug'
        */
-      dpiValue: $PropertyDef<'double', 'nullable', 'single'>;
+      domainSlug: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,21 +224,9 @@ export interface ShomeishashinSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FaceRatioMin'
-       */
-      faceRatioMin: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,15 +236,39 @@ export interface ShomeishashinSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HeightPx'
+       *   display name: 'IsicRev5Code'
        */
-      heightPx: $PropertyDef<'integer', 'nullable', 'single'>;
+      isicRev5Code: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpecCode'
+       *   display name: 'OntologyVerificationState'
        */
-      specCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceByteTotal'
+       */
+      sourceByteTotal: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceFileCount'
+       */
+      sourceFileCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SpecId'
+       */
+      specId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,16 +281,10 @@ export interface ShomeishashinSpec extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WidthPx'
-       */
-      widthPx: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.ShomeishashinSpec';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'specId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +294,7 @@ export const ShomeishashinSpec = {
   type: 'object',
   apiName: 'ShomeishashinSpec',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'specId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ShomeishashinSpec',
